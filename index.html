@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Inventario de Ropa</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="j" href="j.json">
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 15px;
+      background: #f2f2f2;
+    }
+    input, button {
+      width: 100%;
+      padding: 8px;
+      margin: 5px 0;
+    }
+    button {
+      background: #0d6efd;
+      color: white;
+      border: none;
+    }
+    .danger {
+      background: red;
+    }
+    .box {
+      background: white;
+      padding: 10px;
+      margin-top: 10px;
+      border-radius: 5px;
+    }
+  </style>
+</head>
+
+<body>
+
+<h2>📦 Inventario de Ropa</h2>
+
+<div class="box">
+  <input id="codigo" placeholder="Código de barras">
+  <input id="codigoMadre" placeholder="Código madre">
+  <input id="descripcion" placeholder="Descripción">
+  <input id="cantidad" type="number" placeholder="Cantidad">
+  <input id="faltante" type="number" placeholder="Ropa faltante">
+  <input id="motivo" placeholder="Motivo de la falta">
+
+  <button onclick="guardar()">Guardar</button>
+</div>
+
+<div class="box">
+  <input id="buscarCodigo" placeholder="Buscar por código de barras">
+  <button onclick="buscarCodigo()">Buscar</button>
+
+  <input id="buscarMadre" placeholder="Buscar por código madre">
+  <button onclick="buscarMadre()">Buscar por código madre</button>
+</div>
+
+<div id="resultado" class="box"></div>
+
+<script>
+let datos = JSON.parse(localStorage.getItem("inventario")) || [];
+
+function guardar() {
+  const item = {
+    codigo: codigo.value,
+    codigoMadre: codigoMadre.value,
+    descripcion: descripcion.value,
+    cantidad: cantidad.value,
+    faltante: faltante.value,
+    motivo: motivo.value
+  };
+
+  datos.push(item);
+  localStorage.setItem("inventario", JSON.stringify(datos));
+  alert("Guardado correctamente");
+}
+
+function buscarCodigo() {
+  const cod = buscarCodigoInput.value;
+  const item = datos.find(d => d.codigo === buscarCodigo.value);
+  mostrar(item);
+}
+
+function buscarMadre() {
+  const codMadre = buscarMadre.value;
+  const encontrados = datos.filter(d => d.codigoMadre === codMadre);
+
+  if (encontrados.length === 0) {
+    resultado.innerHTML = "No hay registros con ese código madre";
+    return;
+  }
+
+  resultado.innerHTML = "";
+  encontrados.forEach((item, index) => {
+    resultado.innerHTML += crearHTML(item, index);
+  });
+}
+
+function mostrar(item) {
+  if (!item) {
+    resultado.innerHTML = "No encontrado";
+    return;
+  }
+  resultado.innerHTML = crearHTML(item);
+}
+
+function crearHTML(item, index) {
+  return `
+    <p><b>Código:</b> ${item.codigo}</p>
+    <p><b>Código Madre:</b> ${item.codigoMadre}</p>
+    <p><b>Descripción:</b> ${item.descripcion}</p>
+    <p><b>Cantidad:</b> ${item.cantidad}</p>
+    <p><b>Faltante:</b> ${item.faltante}</p>
+    <p><b>Motivo:</b> ${item.motivo}</p>
+    <button class="danger" onclick="eliminar(${index})">Eliminar</button>
+    <hr>
+  `;
+}
+
+function eliminar(index) {
+  if (!confirm("¿Eliminar este registro?")) return;
+  datos.splice(index, 1);
+  localStorage.setItem("inventario", JSON.stringify(datos));
+  resultado.innerHTML = "Registro eliminado";
+}
+
+// PWA
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('service-worker.js');
+}
+</script>
+
+</body>
+</html>
